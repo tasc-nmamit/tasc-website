@@ -487,47 +487,53 @@ export default function FormPage() {
               )}
 
               {field.type === "IMAGE_POLL" && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {field.options?.map((option: any) => (
-                    <div
-                      key={option.id}
-                      onClick={() => setAnswers({ ...answers, [field.id]: option.id })}
-                      className={`group cursor-pointer rounded-lg border overflow-hidden transition-all ${
-                        answers[field.id] === option.id
-                          ? "border-brand-accent/80 bg-brand/15 ring-2 ring-brand-accent/40"
-                          : "border-brand/20 bg-background/50 hover:border-brand/40"
-                      }`}
-                    >
-                      <div className="relative aspect-video w-full overflow-hidden bg-black/40">
-                        {option.image ? (
-                          <OptimizedImage
-                            src={option.image}
-                            alt={option.label || "Poll Option"}
-                            fill
-                            className="object-cover transition-transform duration-500 group-hover:scale-105"
-                          />
-                        ) : (
-                          <div className="flex h-full w-full items-center justify-center text-xs text-muted-foreground font-mono-tech">
-                            NO_IMAGE_PROVIDED
-                          </div>
-                        )}
-                      </div>
-                      <div className="p-3.5 flex items-center justify-between">
-                        <span className="font-bold text-sm text-foreground">{option.label}</span>
-                        <div
-                          className={`h-4 w-4 rounded-full border flex items-center justify-center ${
-                            answers[field.id] === option.id
-                              ? "border-brand-accent bg-brand-accent"
-                              : "border-muted-foreground"
-                          }`}
-                        >
-                          {answers[field.id] === option.id && (
-                            <div className="h-1.5 w-1.5 rounded-full bg-white" />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+                  {(Array.isArray(field.options) ? field.options : []).map((option: any, optIndex: number) => {
+                    const optionKey = option?.id || `${field.id}-opt-${optIndex}`;
+                    const optionValue = option?.id || option?.label || `option-${optIndex}`;
+                    const optionImage = option?.imageUrl || option?.image || "";
+                    const isSelected = answers[field.id] === optionValue;
+
+                    return (
+                      <div
+                        key={optionKey}
+                        onClick={() => setAnswers({ ...answers, [field.id]: optionValue })}
+                        className={`group flex flex-col cursor-pointer rounded-lg border overflow-hidden transition-all ${
+                          isSelected
+                            ? "border-brand-accent/80 bg-brand/15 ring-2 ring-brand-accent/40"
+                            : "border-brand/20 bg-background/50 hover:border-brand/40"
+                        }`}
+                      >
+                        <div className="w-full bg-black/40 flex items-center justify-center">
+                          {optionImage ? (
+                            <OptimizedImage
+                              src={optionImage}
+                              alt={option?.label || "Poll Option"}
+                              className="w-full h-auto block object-contain"
+                            />
+                          ) : (
+                            <div className="flex min-h-[160px] w-full items-center justify-center text-xs text-muted-foreground font-mono-tech">
+                              NO_IMAGE_PROVIDED
+                            </div>
                           )}
                         </div>
+                        <div className="p-3.5 flex items-center justify-between">
+                          <span className="font-bold text-sm text-foreground">{option?.label}</span>
+                          <div
+                            className={`h-4 w-4 rounded-full border flex items-center justify-center ${
+                              isSelected
+                                ? "border-brand-accent bg-brand-accent"
+                                : "border-muted-foreground"
+                            }`}
+                          >
+                            {isSelected && (
+                              <div className="h-1.5 w-1.5 rounded-full bg-white" />
+                            )}
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>

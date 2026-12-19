@@ -81,25 +81,44 @@ export default function AdminFormsClient({ initialForms }: { initialForms: any[]
   };
 
   // Handle IMAGE_POLL options
+  const createImageOptionId = () =>
+    typeof crypto !== "undefined" && crypto.randomUUID
+      ? crypto.randomUUID()
+      : `opt_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+
   const addImageOption = (fieldIndex: number) => {
-    const updated = [...fields];
-    if (!Array.isArray(updated[fieldIndex].options)) {
-      updated[fieldIndex].options = [];
-    }
-    updated[fieldIndex].options.push({ label: "", imageUrl: "" });
-    setFields(updated);
+    setFields((prev) =>
+      prev.map((field, idx) => {
+        if (idx !== fieldIndex) return field;
+        const nextOptions = Array.isArray(field.options) ? [...field.options] : [];
+        nextOptions.push({ id: createImageOptionId(), label: "", imageUrl: "" });
+        return { ...field, options: nextOptions };
+      })
+    );
   };
 
   const updateImageOption = (fieldIndex: number, optIndex: number, key: string, value: string) => {
-    const updated = [...fields];
-    updated[fieldIndex].options[optIndex][key] = value;
-    setFields(updated);
+    setFields((prev) =>
+      prev.map((field, idx) => {
+        if (idx !== fieldIndex) return field;
+        const nextOptions = (Array.isArray(field.options) ? field.options : []).map(
+          (opt: any, oIdx: number) => (oIdx === optIndex ? { ...opt, [key]: value } : opt)
+        );
+        return { ...field, options: nextOptions };
+      })
+    );
   };
 
   const removeImageOption = (fieldIndex: number, optIndex: number) => {
-    const updated = [...fields];
-    updated[fieldIndex].options.splice(optIndex, 1);
-    setFields(updated);
+    setFields((prev) =>
+      prev.map((field, idx) => {
+        if (idx !== fieldIndex) return field;
+        const nextOptions = (Array.isArray(field.options) ? field.options : []).filter(
+          (_: any, oIdx: number) => oIdx !== optIndex
+        );
+        return { ...field, options: nextOptions };
+      })
+    );
   };
 
   const handleImageUpload = async (fieldIndex: number, optIndex: number, file: File) => {
@@ -796,7 +815,9 @@ export default function AdminFormsClient({ initialForms }: { initialForms: any[]
                               }
                             } else if (newType === "IMAGE_POLL") {
                               if (!Array.isArray(cf.options) || cf.options.length === 0) {
-                                updateField(index, "options", [{ label: "Candidate A", imageUrl: "" }]);
+                                updateField(index, "options", [
+                                  { id: createImageOptionId(), label: "Candidate A", imageUrl: "" },
+                                ]);
                               }
                             }
                           }}
@@ -894,8 +915,10 @@ export default function AdminFormsClient({ initialForms }: { initialForms: any[]
                             + ADD_IMAGE_OPTION
                           </button>
                         </div>
-                        {(Array.isArray(cf.options) ? cf.options : []).map((opt: any, optIndex: number) => (
-                          <div key={optIndex} className="flex gap-2 items-center flex-wrap sm:flex-nowrap">
+                        {(Array.isArray(cf.options) ? cf.options : []).map((opt: any, optIndex: number) => {
+                          const previewUrl = opt.imageUrl || opt.image || "";
+                          return (
+                          <div key={opt.id || optIndex} className="flex gap-2 items-center flex-wrap sm:flex-nowrap">
                             <input
                               type="text"
                               required
@@ -905,15 +928,15 @@ export default function AdminFormsClient({ initialForms }: { initialForms: any[]
                               className="w-full sm:w-1/3 rounded-lg border border-brand/30 bg-background/70 px-3 py-1.5 text-sm text-foreground outline-none focus:border-brand-accent"
                             />
 
-                            {opt.imageUrl ? (
+                            {previewUrl ? (
                               <div className="flex-1 flex items-center gap-2 overflow-hidden bg-background/50 border border-brand/20 rounded-lg p-1.5">
                                 <OptimizedImage
-                                  src={opt.imageUrl}
+                                  src={previewUrl}
                                   alt="preview"
                                   className="h-8 w-8 object-cover rounded border border-brand/30"
                                 />
                                 <span className="text-xs text-muted-foreground truncate flex-1 font-mono-tech">
-                                  {opt.imageUrl}
+                                  {previewUrl}
                                 </span>
                                 <button
                                   type="button"
@@ -952,7 +975,8 @@ export default function AdminFormsClient({ initialForms }: { initialForms: any[]
                               <Trash2Icon className="w-4 h-4" />
                             </button>
                           </div>
-                        ))}
+                          );
+                        })}
                       </div>
                     )}
 

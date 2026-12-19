@@ -54,7 +54,7 @@ export async function GET(
           } catch {}
         } else if (field.type === "IMAGE_POLL" && val && Array.isArray(field.options)) {
           const opts = field.options as any[];
-          const match = opts.find((opt: any) => opt?.id === val);
+          const match = opts.find((opt: any) => opt?.id === val || opt?.label === val);
           if (match?.label) {
             val = match.label;
           }
